@@ -208,14 +208,14 @@ body {
 }
 
 .liquid-glass-cyan {
-  background: linear-gradient(180deg, rgba(207, 250, 254, 0.75) 0%, rgba(255, 255, 255, 0.85) 35%, rgba(255, 255, 255, 0.78) 100%);
-  border: 1px solid rgba(6, 182, 212, 0.50) !important;
-  box-shadow: inset 0 1px 1.5px 0 rgba(255, 255, 255, 1), 0 16px 36px -12px rgba(6, 182, 212, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.02);
+  background: linear-gradient(180deg, rgba(207, 250, 254, 0.78) 0%, rgba(255, 255, 255, 0.85) 35%, rgba(255, 255, 255, 0.78) 100%);
+  border: 1px solid rgba(6, 182, 212, 0.55) !important;
+  box-shadow: inset 0 1px 1.5px 0 rgba(255, 255, 255, 1), 0 18px 40px -10px rgba(6, 182, 212, 0.22), 0 1px 2px 0 rgba(0, 0, 0, 0.02);
 }
 
 .liquid-glass-cyan:hover {
-  border-color: rgba(8, 145, 178, 0.78) !important;
-  box-shadow: inset 0 1px 2px 0 rgba(255, 255, 255, 1), 0 24px 48px -12px rgba(6, 182, 212, 0.25), 0 8px 16px -6px rgba(0, 0, 0, 0.04);
+  border-color: rgba(8, 145, 178, 0.85) !important;
+  box-shadow: inset 0 1px 2px 0 rgba(255, 255, 255, 1), 0 26px 52px -10px rgba(6, 182, 212, 0.34), 0 8px 16px -6px rgba(0, 0, 0, 0.04);
 }
 
 /* Interactive Floating Nav Pill */

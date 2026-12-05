@@ -723,7 +723,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!primaryLink) return;
 
     card.addEventListener('click', (e) => {
-      if (e.target.closest('a, button')) return;
+      const targetEl = e.target.nodeType === 3 ? e.target.parentElement : e.target;
+      if (targetEl && targetEl.closest('a, button')) return;
       // Ignore if user is highlighting/selecting text
       if (window.getSelection && window.getSelection().toString().length > 0) return;
       window.open(primaryLink.href, '_blank', 'noopener,noreferrer');

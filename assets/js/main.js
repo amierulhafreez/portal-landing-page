@@ -715,4 +715,18 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
   }
+
+  // 11. Clickable App Cards in #ekosistem (Clicking anywhere on a card opens its app)
+  const ecosystemCards = document.querySelectorAll('#ekosistem article');
+  ecosystemCards.forEach(card => {
+    const primaryLink = card.querySelector('a.btn-apple-primary');
+    if (!primaryLink) return;
+
+    card.addEventListener('click', (e) => {
+      if (e.target.closest('a, button')) return;
+      // Ignore if user is highlighting/selecting text
+      if (window.getSelection && window.getSelection().toString().length > 0) return;
+      window.open(primaryLink.href, '_blank', 'noopener,noreferrer');
+    });
+  });
 });

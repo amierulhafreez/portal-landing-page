@@ -137,46 +137,131 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 4000);
   };
 
-  // 6. Handle Collaboration Form Submission
+  // Shared endpoint for Google Sheet logging & Telegram notification (MyTutorKimia API)
+  const PORTAL_SUBMISSION_ENDPOINT = 'https://mytutorkimia.cikguhafreez.my/api/feedback';
+
+  async function submitToPortalSheetAndTelegram(payload) {
+    const res = await fetch(PORTAL_SUBMISSION_ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data?.ok === false) {
+      throw new Error(data?.error || 'Gagal menghantar rekod ke pelayan.');
+    }
+    return data;
+  }
+
+  function setButtonLoading(btn, isLoading, loadingLabel, defaultHtml) {
+    if (!btn) return;
+    if (isLoading) {
+      btn.disabled = true;
+      btn.classList.add('opacity-70', 'cursor-not-allowed');
+      btn.innerHTML = `<span class="inline-block w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span><span>${loadingLabel}</span>`;
+    } else {
+      btn.disabled = false;
+      btn.classList.remove('opacity-70', 'cursor-not-allowed');
+      btn.innerHTML = defaultHtml;
+      if (window.lucide) lucide.createIcons();
+    }
+  }
+
+  // 6. Handle Collaboration & Invitation Form Submission (Google Sheet + Telegram)
   const contactForm = document.getElementById('collab-form');
   if (contactForm) {
-    contactForm.addEventListener('submit', (e) => {
+    const submitBtn = contactForm.querySelector('button[type="submit"]');
+    const defaultBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+
+    contactForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const nama = document.getElementById('collab-nama')?.value || 'Tuan/Puan';
-      const institusi = document.getElementById('collab-institusi')?.value || 'Institusi';
+      const nama = document.getElementById('collab-nama')?.value.trim() || 'Tuan/Puan';
+      const institusi = document.getElementById('collab-institusi')?.value.trim() || 'Institusi';
       const topik = document.getElementById('collab-topik')?.value || 'Bengkel / Jemputan';
-      const emel = document.getElementById('collab-emel')?.value || '';
-      const nota = document.getElementById('collab-nota')?.value || '';
+      const emel = document.getElementById('collab-emel')?.value.trim() || '-';
+      const nota = document.getElementById('collab-nota')?.value.trim() || 'Tiada butiran tambahan.';
 
-      const mailtoUrl = `mailto:amierulhafreez@gmail.com?subject=${encodeURIComponent(`[Jemputan/Kolaborasi] ${topik} - ${institusi}`)}&body=${encodeURIComponent(`Salam hormat Cikgu Hafreez,\n\nNama: ${nama}\nInstitusi: ${institusi}\nEmel: ${emel}\nTopik / Hasrat: ${topik}\n\nButiran:\n${nota}\n\nTerima kasih.`)}`;
-      
-      closeModal('collab-modal');
-      contactForm.reset();
+      setButtonLoading(submitBtn, true, 'Menghantar...', defaultBtnHtml);
 
-      showToast(
-        'Permintaan Diterima!',
-        `Terima kasih ${nama}. Anda juga boleh menyemak draf emel terus ke amierulhafreez@gmail.com.`
-      );
+      try {
+        await submitToPortalSheetAndTelegram({
+          appName: 'Portal CikguHafreez.my',
+          category: 'Jemputan & Kolaborasi',
+          senderName: nama,
+          school: `${institusi} (${emel})`,
+          formLevel: topik,
+          rating: 5,
+          chapterLabel: topik,
+          message: `Bentuk Program: ${topik}\nInstitusi: ${institusi}\nHubungi: ${emel}\n\nButiran & Cadangan Tarikh:\n${nota}`
+        });
 
-      setTimeout(() => {
-        window.open(mailtoUrl, '_blank');
-      }, 900);
+        closeModal('collab-modal');
+        contactForm.reset();
+
+        showToast(
+          'Permohonan Direkodkan!',
+          `Terima kasih ${nama}. Jemputan anda telah direkodkan ke Google Sheet & dihantar terus ke Telegram Cikgu Hafreez.`
+        );
+      } catch (err) {
+        console.warn('Collab submission error:', err);
+        const mailtoUrl = `mailto:amierulhafreez@gmail.com?subject=${encodeURIComponent(`[Jemputan/Kolaborasi] ${topik} - ${institusi}`)}&body=${encodeURIComponent(`Salam hormat Cikgu Hafreez,\n\nNama: ${nama}\nInstitusi: ${institusi}\nEmel/Tel: ${emel}\nTopik / Hasrat: ${topik}\n\nButiran:\n${nota}\n\nTerima kasih.`)}`;
+        showToast(
+          'Ralat Rangkaian',
+          'Gagal menyambung ke pelayan. Draf emel akan dibuka sebagai alternatif.'
+        );
+        setTimeout(() => window.open(mailtoUrl, '_blank'), 800);
+      } finally {
+        setButtonLoading(submitBtn, false, 'Menghantar...', defaultBtnHtml);
+      }
     });
   }
 
-  // 7. Handle Feedback Form Submission
+  // 7. Handle Feedback Form Submission (Google Sheet + Telegram)
   const feedbackForm = document.getElementById('feedback-form');
   if (feedbackForm) {
-    feedbackForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const app = document.getElementById('feedback-app')?.value || 'Aplikasi';
-      closeModal('feedback-modal');
-      feedbackForm.reset();
+    const submitBtn = feedbackForm.querySelector('button[type="submit"]');
+    const defaultBtnHtml = submitBtn ? submitBtn.innerHTML : '';
 
-      showToast(
-        'Maklum Balas Dihantar!',
-        `Terima kasih atas pandangan anda untuk ${app}. Kami komited meningkatkan kualiti inovasi ini.`
-      );
+    feedbackForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nama = document.getElementById('feedback-nama')?.value.trim() || 'Pengunjung Portal';
+      const sekolah = document.getElementById('feedback-sekolah')?.value.trim() || 'Portal CikguHafreez.my';
+      const app = document.getElementById('feedback-app')?.value || 'Aplikasi';
+      const jenis = document.getElementById('feedback-jenis')?.value || 'Maklum Balas';
+      const ulasan = document.getElementById('feedback-ulasan')?.value.trim() || '';
+
+      if (!ulasan) return;
+
+      setButtonLoading(submitBtn, true, 'Menghantar...', defaultBtnHtml);
+
+      try {
+        await submitToPortalSheetAndTelegram({
+          appName: app,
+          category: jenis,
+          senderName: nama,
+          school: sekolah,
+          formLevel: 'Portal cikguhafreez.my',
+          rating: 5,
+          chapterLabel: jenis,
+          message: ulasan
+        });
+
+        closeModal('feedback-modal');
+        feedbackForm.reset();
+
+        showToast(
+          'Maklum Balas Direkodkan!',
+          `Terima kasih! Maklum balas untuk ${app} telah direkodkan ke Google Sheet & dihantar ke Telegram Cikgu Hafreez.`
+        );
+      } catch (err) {
+        console.warn('Feedback submission error:', err);
+        showToast(
+          'Ralat Penghantaran',
+          'Maaf, gagal menyambung ke pelayan buat masa ini. Sila cuba sebentar lagi.'
+        );
+      } finally {
+        setButtonLoading(submitBtn, false, 'Menghantar...', defaultBtnHtml);
+      }
     });
   }
 
